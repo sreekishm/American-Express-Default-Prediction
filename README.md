@@ -66,6 +66,8 @@ This is a work in progress. Things to fix before relying on the results:
 - **XGBoost metric bug**: `xgb_amex_metric` has the argument order of the older API, so the metric compares the labels with themselves and reports a constant 1.0. This makes early stopping meaningless and the model stops after about 150 rounds. Use the `(y_true, y_pred)` signature (like the LightGBM version) instead of reading the global `y_test`.
 - **Blend**: np.maximum with three arguments still isn't a true three-way maximum. The XGBoost probabilities get overwritten, so the blend is effectively CatBoost and LightGBM only.
 - **Threshold**: it is tuned on the training data, so the F1 is likely too optimistic. Use the validation split instead.
+- **Time-series imputation for multi-record customers**: the current nearest-in-time fill only copies the closest known value. Replace or extend it with methods that use the customer's trajectory.
+- **Separate models for single-record vs. multi-record customers**: customers with only one statement have no history to aggregate. Their standard-deviation features are undefined (null) and end up filled with a global mean or 0, and their S_2 gap feature is always 0. For single-record customers, train a separate model on the raw values of that one statement. Route test customers to the right model by their record count, and compare against a single shared model to confirm the split helps.
 
 ## Tech stack
 
