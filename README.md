@@ -57,22 +57,15 @@ pip install catboost lightgbm xgboost scikit-learn pandas numpy pyspark
 2. Run `Data Preparation.ipynb` (Kaggle notebook recommended; Spark needs substantial memory). It produces `model.csv` and `test_data.csv`.
 3. Upload both CSVs to Google Drive and update the paths at the top of `Model Development.ipynb`
    (`/content/drive/MyDrive/Projects/Default Prediction/`).
-4. Run `Model Development.ipynb` on a GPU runtime. CatBoost training alone took roughly 50 minutes in the recorded run.
+4. Run `Model Development.ipynb` on a CPU runtime. CatBoost training alone took roughly 50 minutes in the recorded run.
 
 ## Known issues and next steps
 
 This is a work in progress. Things to fix before relying on the results:
 
 - **XGBoost metric bug**: `xgb_amex_metric` has the argument order of the older API, so the metric compares the labels with themselves and reports a constant 1.0. This makes early stopping meaningless and the model stops after about 150 rounds. Use the `(y_true, y_pred)` signature (like the LightGBM version) instead of reading the global `y_test`.
-- **Ensembling cells are unfinished**:
-  - `np.maximum(a, b, c)` treats the third array as the output buffer, so it does not take a three-way maximum. Average the probabilities (or use a weighted blend) instead.
-  - The ensemble is computed on `x_train` rather than the test features.
-  - The threshold-search loop never uses `prob`, overwrites the `f1_score` function with its result, and would not terminate cleanly.
-- **Submission format**: the competition scores probabilities, so the submission should contain blended default probabilities, not 0/1 labels.
-- **Undefined variable**: the test-data section of the preparation notebook uses `features` without defining it; it should be the list of columns kept after the sparse-column drop on the training data.
-- **Train/test consistency**: the global mean/mode fill for the test set is computed from the test set itself; reuse the training statistics instead.
-- **Feature ideas**: only the standard deviation of numeric features is kept. Adding last value, mean, min/max, and lag differences typically improves performance substantially on this dataset.
-- **Validation**: consider stratified k-fold cross-validation and hyperparameter search (imports for `RandomizedSearchCV` are already present).
+- **Blend**: np.maximum with three arguments still isn't a true three-way maximum. The XGBoost probabilities get overwritten, so the blend is effectively CatBoost and LightGBM only.
+- **Threshold**: it is tuned on the training data, so the F1 is likely too optimistic. Use the validation split instead.
 
 ## Tech stack
 
