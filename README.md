@@ -7,7 +7,7 @@ Predicting whether a credit card customer will default, using the [American Expr
 | File | Environment | Purpose |
 |---|---|---|
 | `Data Preparation.ipynb` | Kaggle (PySpark, CPU) | Cleans, imputes and aggregates the raw train/test statement data into customer-level feature tables (`model.csv`, `test_data.csv`) |
-| `Model Development.ipynb` | Google Colab (cpu) | Trains CatBoost, LightGBM and XGBoost, evaluates them with the Amex metric, and starts an ensemble and submission step |
+| `Model Development.ipynb` | Google Colab (CPU) | Trains CatBoost, LightGBM and XGBoost, evaluates them with the Amex metric, and starts an ensemble and submission step |
 
 ## Dataset
 
